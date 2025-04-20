@@ -24,10 +24,10 @@ export const USER_EVENTS = {
     LOGOUT: 'logout',
 } as const;
 
-export type UserEvents = keyof typeof USER_EVENTS;
+export type UserEvents = typeof USER_EVENTS[keyof typeof USER_EVENTS];
 ```
 
-With these events, we can roll out our own auth some day. But now, let's focus on creating our lystore store.
+With these events, we can roll out our own auth some day. But now, let's focus on creating our lystore store. (if you wonder why I don't use `keyof typeof USER_EVENTS` for UserEvents type, then wait a little bit!)
 
 <h6 align="right">
 user-store.ts
@@ -37,7 +37,7 @@ user-store.ts
 import { EventRegistry, StrictStore } from 'lystore';
 import { USER_EVENTS, UserEvents } from './enums';
 
-export interface UserRegistry extends EventRegistry<UserEvents> {
+export interface UserRegistry extends EventRegistry {
     [USER_EVENTS.ACCOUNT_CREATED]: {
         userId: string;
         timestamp: number;
@@ -53,8 +53,34 @@ export interface UserRegistry extends EventRegistry<UserEvents> {
     };
 }
 
-const store = new StrictStore<UserRegistry, UserEvents>(Object.keys(USER_EVENTS) as UserEvents[]);
+const store = new StrictStore<UserRegistry, UserEvents>(USER_EVENTS);
 
 export default store;
+```
 
+... And that's it! Now, you have configured a strict store, which will allow you to trigger events with full type-safety! Strict Store accepts either array of keys or enum-like object. When provided with enum-like object, it will take **values and not the keys**. This is a intended choice and as you will see, in reality you will use the values and not the keys.
+
+But now, let's cook!
+
+<h6 align="right">
+business-logic.ts
+</h6>
+
+```typescript
+import store from './user-store';
+import { USER_EVENTS } from './enums';
+
+store.on('ACCOUNT_CREATED', ({ userId, timestamp }) => {
+    console.log('Account created:', userId, timestamp);
+});
+
+store.notify(USER_EVENTS.ACCOUNT_CREATED, {
+    userId: '123',
+    timestamp: Date.now(),
+}).then();
+```
+
+And you will see this in console (well, except for date!):
+```bash
+TODO
 ```

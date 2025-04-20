@@ -33,7 +33,7 @@ With these events, we can roll out our own auth some day. But now, let's focus o
 user-store.ts
 </h6>
 
-```
+```typescript
 import { EventRegistry, StrictStore } from 'lystore';
 import { USER_EVENTS, UserEvents } from './enums';
 

@@ -1,0 +1,1 @@
+Don't worry, this library provides **a lot** of JSDoc, so you don't have to run here all the time. And if there is conflicting info, please refer to one in JSDoc as it is most definitely the most up to date one.

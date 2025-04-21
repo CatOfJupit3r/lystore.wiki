@@ -74,13 +74,49 @@ store.on('ACCOUNT_CREATED', ({ userId, timestamp }) => {
     console.log('Account created:', userId, timestamp);
 });
 
-store.notify(USER_EVENTS.ACCOUNT_CREATED, {
-    userId: '123',
-    timestamp: Date.now(),
-}).then();
+store
+    .notify('some_strange_event', {
+        userId: '123',
+        timestamp: Date.now(),
+    })
+    .then(() => {
+        console.log('Account created');
+    });
 ```
 
 And you will see this in console (well, except for date!):
 ```bash
-TODO
+> Account created: 123 1745235344392
+> Account created
+```
+
+You can verify that your new store does not accept keys by providing it with an unknown one:
+
+<h6 align="right">
+business-logic.ts
+</h6>
+
+```typescript
+// ... the same code from previous example
+
+store
+    .notify('some_strange_event', { // TS2345: Argument of type 'some_strange_event' is not assignable to parameter of type never
+        userId: '123', 
+        timestamp: Date.now(),
+    })
+    .then(() => {
+        console.log('Account created');
+    });
+```
+
+And even if this code runs, `StrictStore` will catch that key and throw this runtime error:
+
+```bash
+> StrictStoreKeyCheckFailError: [STRICT STORE] "notify" encountered unknown event: some_strange_event
+> // paths to error
+> at Module._compile (node:internal/modules/cjs/loader:1546:14) {
+>    event: 'some_strange_event',
+>    method: 'notify',
+>    variant: 'StrictStoreKeyCheckFailError'
+> }
 ```

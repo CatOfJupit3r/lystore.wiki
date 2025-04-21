@@ -34,10 +34,10 @@ user-store.ts
 </h6>
 
 ```typescript
-import { EventRegistry, StrictStore } from 'lystore';
+import { StrictRegistry, StrictStore } from 'lystore';
 import { USER_EVENTS, UserEvents } from './enums';
 
-export interface UserRegistry extends EventRegistry {
+export interface UserRegistry extends StrictRegistry {
     [USER_EVENTS.ACCOUNT_CREATED]: {
         userId: string;
         timestamp: number;
@@ -70,24 +70,25 @@ business-logic.ts
 import store from './user-store';
 import { USER_EVENTS } from './enums';
 
-store.on('ACCOUNT_CREATED', ({ userId, timestamp }) => {
-    console.log('Account created:', userId, timestamp);
+store.on(USER_EVENTS.LOGIN, ({ userId, timestamp, ...rest }) => {
+    console.log('User logged in::', userId, timestamp, rest);
 });
 
 store
-    .notify('some_strange_event', {
+    .notify(USER_EVENTS.LOGIN, {
         userId: '123',
         timestamp: Date.now(),
+        password: '123',
     })
     .then(() => {
-        console.log('Account created');
+        console.log('User logged in: Finished notify');
     });
 ```
 
 And you will see this in console (well, except for date!):
 ```bash
-> Account created: 123 1745235344392
-> Account created
+> User logged in:: 123 1745242403515 { password: '123' }
+> User logged in: Finished notify
 ```
 
 You can verify that your new store does not accept keys by providing it with an unknown one:
@@ -100,12 +101,12 @@ business-logic.ts
 // ... the same code from previous example
 
 store
-    .notify('some_strange_event', { // TS2345: Argument of type 'some_strange_event' is not assignable to parameter of type never
+    .notify('some_strange_event', { // TS2345: Argument of type 'some_strange_event' is not assignable to parameter of type keyof UserRegistry
         userId: '123', 
         timestamp: Date.now(),
     })
     .then(() => {
-        console.log('Account created');
+        console.log('This should not appear in console!');
     });
 ```
 
